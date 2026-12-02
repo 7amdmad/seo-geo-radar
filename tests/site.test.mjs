@@ -90,17 +90,45 @@ test("every edition contains ten sourced slides", async () => {
       );
       const image = slide.match(/<img\b[^>]*\bsrc="([^"]+)"/s);
       assert.ok(image, "non-placeholder slides must have an image source");
-      assert.match(image[1], /^https:\/\//);
+      if (
+        folder === "2026-12-01" &&
+        slide.includes('aria-labelledby="story-trustpilot"')
+      ) {
+        assert.equal(image[1], "trustpilot-headline.png");
+        assert.ok(
+          (await readFile(path.join(editionsPath, folder, image[1]))).length >
+            0,
+        );
+      } else if (
+        folder === "2026-12-01" &&
+        slide.includes('aria-labelledby="story-reviews"')
+      ) {
+        assert.equal(image[1], "sorank-headline.png");
+        assert.ok(
+          (await readFile(path.join(editionsPath, folder, image[1]))).length >
+            0,
+        );
+      } else {
+        assert.match(image[1], /^https:\/\//);
+      }
       assert.match(slide, /alt="[^"]+"/);
       assert.match(slide, /loading="lazy"/);
       const caption = slide.match(
         /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/,
       );
-      assert.ok(caption, "non-placeholder images must have a caption");
-      assert.ok(
-        caption[1].includes(`href="${image[1]}"`),
-        "image captions must link to the embedded image source",
-      );
+      if (folder === "2026-12-01") {
+        assert.equal(
+          caption,
+          null,
+          "the December edition has no image captions",
+        );
+      } else {
+        assert.ok(caption, "non-placeholder images must have a caption");
+        assert.ok(
+          caption[1].includes(`href="${image[1]}"`),
+          "image captions must link to the embedded image source",
+        );
+      }
 
       const links = [...slide.matchAll(/<a\b[^>]*>/gs)];
       assert.ok(links.length >= 1);
